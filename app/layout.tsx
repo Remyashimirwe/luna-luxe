@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { getCatalogProducts } from "@/lib/catalog";
+import { temporaryProducts } from "@/lib/products";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -35,17 +38,24 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const catalog = await getCatalogProducts();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Providers catalog={catalog}>{children}</Providers>
+        <Suspense fallback={<Providers catalog={temporaryProducts}>{children}</Providers>}>
+          <RequestProviders>{children}</RequestProviders>
+        </Suspense>
       </body>
     </html>
   );
+}
+
+async function RequestProviders({ children }: { children: React.ReactNode }) {
+  await connection();
+  const catalog = await getCatalogProducts();
+
+  return <Providers catalog={catalog}>{children}</Providers>;
 }

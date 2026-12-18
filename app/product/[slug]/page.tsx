@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { getCategory, relatedProducts } from "@/lib/products";
 import { getCatalogProducts } from "@/lib/catalog";
 import { ProductDetail } from "@/components/product/product-detail";
@@ -14,13 +16,16 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const products = await getCatalogProducts();
-  return products.map((product) => ({ slug: product.slug }));
+const placeholderSlug = "__catalog_product__";
+
+export function generateStaticParams() {
+  return [{ slug: placeholderSlug }];
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === placeholderSlug) return { title: "Product | LUNA-LUXE" };
+
   const products = await getCatalogProducts();
   const product = products.find((item) => item.slug === slug);
   if (!product) return { title: "Product not found" };
@@ -46,6 +51,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
+  return (
+    <Suspense fallback={<ProductLoading />}>
+      <ProductContent slug={slug} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ slug }: { slug: string }) {
+  if (slug === placeholderSlug) notFound();
+
+  await connection();
   const products = await getCatalogProducts();
   const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
@@ -134,6 +150,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
         />
         <ProductGrid products={related} />
       </section>
+      </div>
+    </SiteShell>
+  );
+}
+
+function ProductLoading() {
+  return (
+    <SiteShell>
+      <div className="shell py-6 sm:py-9" role="status" aria-label="Loading product">
+        <div className="skeleton h-[32rem] rounded-3xl" />
+        <span className="sr-only">Loading product details…</span>
       </div>
     </SiteShell>
   );

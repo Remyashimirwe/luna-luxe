@@ -26,7 +26,7 @@ npm run db:deploy
 
 If the CLI is not installed globally, use `npx neon@latest` in place of `neon`. Generate an Auth.js secret with `npx auth secret`, then set `AUTH_SECRET` and `ADMIN_EMAIL` in `.env.local`. Register the account that uses `ADMIN_EMAIL`; only that normalized email is allowed to access `/admin` and its product APIs. Never commit `.env.local` or paste database credentials into source files.
 
-`DATABASE_URL` is used by the app through Prisma’s Neon adapter. `prisma.config.ts` reads `.env.local` and prefers `DIRECT_URL` or Neon’s `DATABASE_URL_UNPOOLED` for migrations. For production deployment, set the database, Auth.js, admin-email, and `AWS_*` storage variables in the hosting provider, then run `npm run db:deploy`.
+`DATABASE_URL` is used by the app through Prisma’s Neon adapter. `prisma.config.ts` reads `.env.local` and prefers `DIRECT_URL` or Neon’s `DATABASE_URL_UNPOOLED` for migrations. Catalog reads are deferred until requests, so Vercel can build without connecting to Neon; the deployed app still requires `DATABASE_URL` at runtime. In Vercel, add it under **Project Settings → Environment Variables** for every environment you deploy (Production, and Preview if used). Also set the Auth.js, admin-email, and `AWS_*` storage variables there, then run `npm run db:deploy` against the intended database.
 
 ## Product images and performance
 

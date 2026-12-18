@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { ShopBrowser } from "@/components/shop/shop-browser";
@@ -11,9 +12,7 @@ export const metadata: Metadata = {
   description: "Browse necklaces, rings, earrings, bracelets, watches, and jewellery sets.",
 };
 
-export default async function ShopPage() {
-  const products = await getCatalogProducts();
-
+export default function ShopPage() {
   return (
     <SiteShell>
       <div className="shell py-6 sm:py-9">
@@ -34,9 +33,15 @@ export default async function ShopPage() {
       </header>
 
       <Suspense fallback={<div className="skeleton h-[32rem] rounded-2xl" role="status">Loading the collection…</div>}>
-        <ShopBrowser products={products} />
+        <ShopCatalog />
       </Suspense>
       </div>
     </SiteShell>
   );
+}
+
+async function ShopCatalog() {
+  await connection();
+  const products = await getCatalogProducts();
+  return <ShopBrowser products={products} />;
 }
