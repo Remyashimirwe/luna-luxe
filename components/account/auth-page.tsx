@@ -6,6 +6,7 @@ import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, ChevronLeftIcon, GemIcon, LockIcon, ShieldIcon } from "@/components/ui/icons";
+import { getPostSignInDestination } from "@/lib/auth-redirect";
 
 type AuthPageProps = {
   mode: "sign-in" | "sign-up";
@@ -13,7 +14,7 @@ type AuthPageProps = {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const isSignUp = mode === "sign-up";
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -56,7 +57,10 @@ export function AuthPage({ mode }: AuthPageProps) {
         return;
       }
 
-      router.replace("/");
+      const refreshedSession = await update();
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+      const destination = getPostSignInDestination(callbackUrl, refreshedSession?.user?.isAdmin === true);
+      router.replace(destination);
       router.refresh();
     } catch {
       setError("Account access is temporarily unavailable. Please try again later.");
@@ -67,8 +71,8 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   return (
     <main id="main" className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-8">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(212,175,98,0.11),transparent_48%)]" />
-      <div className="relative w-full max-w-5xl overflow-hidden rounded-[2rem] border border-hairline bg-card shadow-[0_30px_100px_-50px_rgba(212,175,98,0.24)]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(104,216,230,0.12),transparent_48%)]" />
+      <div className="relative w-full max-w-5xl overflow-hidden rounded-[2rem] border border-hairline bg-card shadow-[0_30px_100px_-50px_rgba(104,216,230,0.24)]">
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4 sm:px-8">
           <Link href="/" aria-label="LUNA-LUXE home" className="inline-flex items-center gap-3">
             <Image src="/logo.jpeg" alt="" width={42} height={42} className="size-10 rounded-xl border border-gold/30 object-cover" />
@@ -82,11 +86,11 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
           <section className="grain relative flex min-h-[220px] flex-col justify-between overflow-hidden p-6 sm:p-9 lg:min-h-[520px] lg:p-10">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#17140d] via-panel to-ink" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0d2132] via-panel to-ink" />
             <div aria-hidden className="pointer-events-none absolute -right-20 top-8 size-72 rounded-full border border-gold/15" />
             <div aria-hidden className="pointer-events-none absolute -right-8 top-20 size-48 rounded-full border border-gold/20" />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(197,143,128,0.12),transparent_42%)]" />
-            <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-gold/35 bg-ink/60 text-champagne shadow-[0_0_40px_-16px_rgba(212,175,98,0.7)]">
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(169,168,255,0.14),transparent_42%)]" />
+            <span className="relative z-10 grid size-14 place-items-center rounded-2xl border border-gold/35 bg-ink/60 text-champagne shadow-[0_0_40px_-16px_rgba(104,216,230,0.7)]">
               <GemIcon className="size-7 text-rose-gold" />
             </span>
             <div className="relative z-10 mt-10 max-w-sm">
@@ -120,8 +124,8 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <p className="mt-2 break-all text-xs leading-relaxed text-mist">
                   {session.user?.name || session.user?.email}
                 </p>
-                <Link href="/shop" className="btn btn-gold mt-5 h-11 w-full justify-center">
-                  Explore the collection
+                <Link href={session.user?.isAdmin ? "/admin" : "/shop"} className="btn btn-gold mt-5 h-11 w-full justify-center">
+                  {session.user?.isAdmin ? "Open admin dashboard" : "Explore the collection"}
                   <ArrowRightIcon className="size-4" />
                 </Link>
                 <button
@@ -181,6 +185,16 @@ export function AuthPage({ mode }: AuthPageProps) {
                     </p>
                   ) : null}
                 </div>
+                {!isSignUp ? (
+                  <div className="-mt-1 text-right">
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs font-medium text-champagne underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                ) : null}
                 {error ? <p className="text-xs leading-relaxed text-rose-gold" role="alert">{error}</p> : null}
                 <button
                   type="submit"

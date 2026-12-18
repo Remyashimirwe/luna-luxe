@@ -14,4 +14,40 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  passwordResetToken PasswordResetToken?
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  issuedAt  DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String
+  price       Int
+  compareAt   Int?
+  stock       Int      @default(0)
+  imageKey    String   @unique
+  metal       String   @default("")
+  stone       String   @default("")
+  description String   @db.Text
+  details     String[] @default([])
+  tags        String[] @default([])
+  isNew       Boolean  @default(true)
+  bestseller  Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category, isActive])
+  @@index([isActive, createdAt])
 }

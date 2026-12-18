@@ -8,17 +8,21 @@ import {
   Recommended,
 } from "@/components/home/product-sections";
 import { SiteShell } from "@/components/layout/site-shell";
+import { getBestSellers, getFlashDeals, getNewArrivals, getRecommended } from "@/lib/products";
+import { getCatalogProducts } from "@/lib/catalog";
 
-export default function Home() {
+export default async function Home() {
+  const catalog = await getCatalogProducts();
+
   return (
     <SiteShell>
       <div className="flex flex-1 flex-col pb-16">
         <Hero />
         <CategoryStrip />
-        <FlashDeals />
-        <NewArrivals />
-        <BestSellers />
-        <Recommended />
+        <FlashDeals products={getFlashDeals(catalog)} />
+        <NewArrivals products={getNewArrivals(catalog)} />
+        <BestSellers products={getBestSellers(catalog)} />
+        <Recommended products={getRecommended(catalog)} />
         <RecentlyViewedSection />
       </div>
     </SiteShell>

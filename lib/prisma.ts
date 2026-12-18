@@ -7,7 +7,7 @@ const globalForPrisma = globalThis as typeof globalThis & {
 };
 
 export function getPrisma() {
-  if (globalForPrisma.prisma) return globalForPrisma.prisma;
+  if (globalForPrisma.prisma?.passwordResetToken) return globalForPrisma.prisma;
 
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {

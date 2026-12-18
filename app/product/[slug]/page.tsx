@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategory, getProduct, products, relatedProducts } from "@/lib/products";
+import { getCategory, relatedProducts } from "@/lib/products";
+import { getCatalogProducts } from "@/lib/catalog";
 import { ProductDetail } from "@/components/product/product-detail";
 import { RecentlyViewedTracker } from "@/components/product/recently-viewed-tracker";
 import { ProductGrid } from "@/components/commerce/product-grid";
@@ -13,18 +14,16 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const EMPTY_CATALOGUE_PARAM = "__catalogue_empty__";
-
-export function generateStaticParams() {
-  return products.length > 0
-    ? products.map((product) => ({ slug: product.slug }))
-    : [{ slug: EMPTY_CATALOGUE_PARAM }];
+export async function generateStaticParams() {
+  const products = await getCatalogProducts();
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
-  if (slug === EMPTY_CATALOGUE_PARAM || !product) return { title: "Product not found" };
+  const products = await getCatalogProducts();
+  const product = products.find((item) => item.slug === slug);
+  if (!product) return { title: "Product not found" };
 
   return {
     title: product.isTemporary ? `Preview: ${product.name}` : product.name,
@@ -47,13 +46,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  if (slug === EMPTY_CATALOGUE_PARAM) notFound();
-
-  const product = getProduct(slug);
+  const products = await getCatalogProducts();
+  const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
 
   const category = getCategory(product.category);
-  const related = relatedProducts(product, 4);
+  const related = relatedProducts(product, 4, products);
 
   const jsonLd = product.isTemporary ? null : {
     "@context": "https://schema.org",
@@ -63,7 +61,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     description: product.description,
     sku: `LX-${product.slug.slice(0, 4).toUpperCase()}`,
     brand: { "@type": "Brand", name: "LUNA-LUXE" },
-    material: product.metal,
+    ...(product.category !== "necklaces" && product.metal ? { material: product.metal } : {}),
     ...(product.reviews > 0
       ? {
           aggregateRating: {

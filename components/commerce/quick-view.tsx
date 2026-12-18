@@ -3,15 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { clampQuantity, discountPercent, getProduct, type Product } from "@/lib/products";
+import { clampQuantity, discountPercent, type Product } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { Rating } from "@/components/ui/rating";
-import { useStore } from "./store-context";
+import { useProductCatalog, useStore } from "./store-context";
 
 export function QuickView() {
   const { quickViewSlug } = useStore();
-  const product = quickViewSlug ? getProduct(quickViewSlug) : undefined;
+  const catalog = useProductCatalog();
+  const product = quickViewSlug ? catalog.find((item) => item.slug === quickViewSlug) : undefined;
   if (!product) return null;
   return <QuickViewDialog key={product.slug} product={product} />;
 }

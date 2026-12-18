@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { clampQuantity, getProduct } from "@/lib/products";
+import { clampQuantity, products as sampleProducts, type Product } from "@/lib/products";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { QuickView } from "./quick-view";
-import { StoreContext, type CartLine, type StoreValue } from "./store-context";
+import { ProductCatalogContext, StoreContext, type CartLine, type StoreValue } from "./store-context";
 
 const CART_KEY = "luna-luxe.cart.v1";
 const WISHLIST_KEY = "luna-luxe.wishlist.v1";
@@ -47,32 +47,32 @@ function parseArray(raw: string): unknown[] {
   }
 }
 
-function parseCart(raw: string): CartLine[] {
+function parseCart(raw: string, catalog: Product[]): CartLine[] {
   return parseArray(raw).flatMap((line): CartLine[] => {
     if (!line || typeof line !== "object") return [];
     const candidate = line as CartLine;
     if (typeof candidate.slug !== "string" || typeof candidate.qty !== "number") return [];
-    const product = getProduct(candidate.slug);
+    const product = catalog.find((item) => item.slug === candidate.slug);
     const qty = product ? clampQuantity(candidate.qty, product.stock) : 0;
     return qty > 0 ? [{ slug: candidate.slug, qty }] : [];
   });
 }
 
-function parseSlugs(raw: string): string[] {
+function parseSlugs(raw: string, catalog: Product[]): string[] {
   return parseArray(raw).filter(
-    (slug): slug is string => typeof slug === "string" && Boolean(getProduct(slug)),
+    (slug): slug is string => typeof slug === "string" && catalog.some((product) => product.slug === slug),
   );
 }
 
-function readCart(): CartLine[] {
-  return parseCart(readRaw(CART_KEY));
+function readCart(catalog: Product[]): CartLine[] {
+  return parseCart(readRaw(CART_KEY), catalog);
 }
 
-function readSlugs(key: string): string[] {
-  return parseSlugs(readRaw(key));
+function readSlugs(key: string, catalog: Product[]): string[] {
+  return parseSlugs(readRaw(key), catalog);
 }
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({ children, catalog = sampleProducts }: { children: React.ReactNode; catalog?: Product[] }) {
   const pathname = usePathname();
   const cartRaw = useSyncExternalStore(
     subscribe,
@@ -100,9 +100,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const toastId = useRef(0);
   const quickViewTrigger = useRef<HTMLElement | null>(null);
 
-  const items = useMemo(() => parseCart(cartRaw), [cartRaw]);
-  const wishlist = useMemo(() => parseSlugs(wishlistRaw), [wishlistRaw]);
-  const recentlyViewed = useMemo(() => parseSlugs(recentRaw), [recentRaw]);
+  const items = useMemo(() => parseCart(cartRaw, catalog), [cartRaw, catalog]);
+  const wishlist = useMemo(() => parseSlugs(wishlistRaw, catalog), [wishlistRaw, catalog]);
+  const recentlyViewed = useMemo(() => parseSlugs(recentRaw, catalog), [recentRaw, catalog]);
 
   const quickViewSlug = quickView && quickView.at === pathname ? quickView.slug : null;
 
@@ -119,9 +119,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (slug: string, qty = 1) => {
-      const product = getProduct(slug);
+      const product = catalog.find((item) => item.slug === slug);
       if (!product) return;
-      const current = readCart();
+      const current = readCart(catalog);
       const existing = current.find((line) => line.slug === slug);
       const requestedQty = Number.isFinite(qty) ? Math.floor(qty) : 0;
       if (requestedQty <= 0) return;
@@ -144,29 +144,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           : `${product.name} added to your bag`,
       );
     },
-    [notify],
+    [catalog, notify],
   );
 
   const setQuantity = useCallback((slug: string, qty: number) => {
-    const current = readCart();
-    const product = getProduct(slug);
+    const current = readCart(catalog);
+    const product = catalog.find((item) => item.slug === slug);
     const nextQty = product ? clampQuantity(qty, product.stock) : 0;
     const next = current.flatMap((line) =>
       line.slug !== slug || nextQty > 0 ? [{ ...line, qty: line.slug === slug ? nextQty : line.qty }] : [],
     );
     writeRaw(CART_KEY, next);
-  }, []);
+  }, [catalog]);
 
   const removeFromCart = useCallback(
     (slug: string) => {
-      const product = getProduct(slug);
+      const product = catalog.find((item) => item.slug === slug);
       writeRaw(
         CART_KEY,
-        readCart().filter((line) => line.slug !== slug),
+        readCart(catalog).filter((line) => line.slug !== slug),
       );
       if (product) notify(`${product.name} removed from your bag`);
     },
-    [notify],
+    [catalog, notify],
   );
 
   const clearCart = useCallback(() => {
@@ -176,9 +176,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const toggleWishlist = useCallback(
     (slug: string) => {
-      const product = getProduct(slug);
+      const product = catalog.find((item) => item.slug === slug);
       if (!product) return;
-      const current = readSlugs(WISHLIST_KEY);
+      const current = readSlugs(WISHLIST_KEY, catalog);
       if (current.includes(slug)) {
         writeRaw(
           WISHLIST_KEY,
@@ -190,17 +190,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         notify(`${product.name} saved to your wishlist`);
       }
     },
-    [notify],
+    [catalog, notify],
   );
 
   const isWishlisted = useCallback((slug: string) => wishlist.includes(slug), [wishlist]);
 
   const addRecentlyViewed = useCallback((slug: string) => {
-    if (!getProduct(slug)) return;
-    const current = readSlugs(RECENT_KEY);
+    if (!catalog.some((product) => product.slug === slug)) return;
+    const current = readSlugs(RECENT_KEY, catalog);
     if (current[0] === slug) return;
     writeRaw(RECENT_KEY, [slug, ...current.filter((item) => item !== slug)].slice(0, 8));
-  }, []);
+  }, [catalog]);
 
   const openQuickView = useCallback(
     (slug: string) => {
@@ -221,10 +221,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const subtotal = useMemo(
     () =>
       items.reduce((total, line) => {
-        const product = getProduct(line.slug);
+        const product = catalog.find((item) => item.slug === line.slug);
         return total + (product ? product.price * line.qty : 0);
       }, 0),
-    [items],
+    [catalog, items],
   );
 
   const value: StoreValue = {
@@ -248,32 +248,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <StoreContext.Provider value={value}>
-      {children}
-      <QuickView />
-      <div
-        aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[120] flex justify-center px-4 md:bottom-8"
-      >
-        {toast ? (
-          <div
-            key={toast.id}
-            className="animate-fade-up pointer-events-auto flex max-w-md items-center gap-3 rounded-full border border-gold/35 bg-panel/95 px-5 py-3 text-sm text-cream shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
-          >
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gold text-ink">
-              <CheckIcon className="size-3.5" />
-            </span>
-            <span className="line-clamp-2">{toast.message}</span>
-            <button
-              onClick={() => setToast(null)}
-              aria-label="Dismiss notification"
-              className="ml-1 text-mist transition hover:text-cream"
+    <ProductCatalogContext.Provider value={catalog}>
+      <StoreContext.Provider value={value}>
+        {children}
+        <QuickView />
+        <div
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-0 bottom-20 z-[120] flex justify-center px-4 md:bottom-8"
+        >
+          {toast ? (
+            <div
+              key={toast.id}
+              className="animate-fade-up pointer-events-auto flex max-w-md items-center gap-3 rounded-full border border-gold/35 bg-panel/95 px-5 py-3 text-sm text-cream shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
             >
-              <CloseIcon className="size-4" />
-            </button>
-          </div>
-        ) : null}
-      </div>
-    </StoreContext.Provider>
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-gold text-ink">
+                <CheckIcon className="size-3.5" />
+              </span>
+              <span className="line-clamp-2">{toast.message}</span>
+              <button
+                onClick={() => setToast(null)}
+                aria-label="Dismiss notification"
+                className="ml-1 text-mist transition hover:text-cream"
+              >
+                <CloseIcon className="size-4" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </StoreContext.Provider>
+    </ProductCatalogContext.Provider>
   );
 }

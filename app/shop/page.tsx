@@ -4,13 +4,16 @@ import Link from "next/link";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 import { SiteShell } from "@/components/layout/site-shell";
+import { getCatalogProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Shop the preview collection",
-  description: "Browse temporary LUNA-LUXE sample listings with illustrative photos and placeholder prices.",
+  title: "Shop LUNA-LUXE jewellery",
+  description: "Browse necklaces, rings, earrings, bracelets, watches, and jewellery sets.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const products = await getCatalogProducts();
+
   return (
     <SiteShell>
       <div className="shell py-6 sm:py-9">
@@ -23,15 +26,15 @@ export default function ShopPage() {
       </nav>
 
       <header className="mb-7 max-w-2xl">
-        <p className="eyebrow">Temporary product preview</p>
+        <p className="eyebrow">The collection</p>
         <h1 className="mt-3 font-display text-4xl text-cream sm:text-5xl">Explore the collection</h1>
         <p className="mt-3 text-sm leading-relaxed text-mist">
-          Sample listings are here for layout review. Photos, prices, specifications, and quantity limits are placeholders, not live inventory.
+          Discover jewellery by category, find a new favourite, and explore the latest arrivals.
         </p>
       </header>
 
-      <Suspense fallback={<div className="skeleton h-[32rem] rounded-2xl" role="status">Loading sample products…</div>}>
-        <ShopBrowser />
+      <Suspense fallback={<div className="skeleton h-[32rem] rounded-2xl" role="status">Loading the collection…</div>}>
+        <ShopBrowser products={products} />
       </Suspense>
       </div>
     </SiteShell>

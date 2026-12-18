@@ -1,50 +1,66 @@
-LUNA-LUXE is a Next.js jewellery storefront with separate collection, product, wishlist, bag and account routes. The storefront currently uses a removable temporary product preview, not live inventory.
+LUNA-LUXE is a Next.js jewellery storefront with separate collection, product, wishlist, bag, account, and admin routes. Product management is backed by Neon Postgres, with product photos stored in Neon Object Storage.
 
 ## Storefront
 
 - `/` — brand homepage and jewellery categories.
-- `/shop` — category filters, search and temporary sample products.
+- `/shop` — category filters, search, live catalogue items, and clearly labeled temporary samples.
 - `/product/[slug]` — details for a configured product.
 - `/wishlist` — locally saved products.
 - `/cart` — bag contents and subtotal for configured products.
 - `/sign-in` and `/sign-up` — email/password account access backed by Auth.js and Prisma.
+- `/admin` — protected product creation, photo uploads, editing, publish/hide, and removal.
 
-Temporary products are grouped in `temporaryProducts` in `lib/products.ts` and exposed through `products`; remove that array and point `products` to verified catalogue data when ready. Each preview listing uses an illustrative Unsplash photo, placeholder price and quantity limit, and unconfirmed specifications. The temporary flag keeps ratings, best-seller claims and product structured data out of the preview; replace the sample content and remove `isTemporary` before treating any listing as real inventory. Wishlist and bag state use the current browser only; inventory reservation, newsletter delivery, checkout, payments, shipping, order processing and returns still require real service integrations.
+Real products are stored in the `Product` table and appear across the homepage, shop, product pages, search, quick view, bag, and wishlist. The six records in `temporaryProducts` in `lib/products.ts` remain preview-only; they use illustrative photos, placeholder prices and stock, and are explicitly labeled. Wishlist and bag state remain browser-local; inventory reservation, newsletter delivery, checkout, payments, shipping, order processing, and returns still need their own integrations.
 
-## Account and Neon setup
+## Neon setup
 
-Email/password registration and sign-in use Auth.js Credentials sessions and a Prisma `User` table. Passwords are hashed with bcrypt; the database stores only the hash. Before using accounts, copy `.env.example` to `.env`, add your Neon connection strings, and generate an Auth.js secret:
+This project is linked to the Neon `production` branch. The project config declares Postgres and a public-read `luna-product-images` bucket. Neon provisions the bucket on deploy and pulls Postgres and Object Storage variables into the ignored `.env.local` file:
 
-```bash
-npx auth secret
-npm install
-npm run db:migrate
-npm run dev
+```powershell
+npm install -g neon@latest
+neon login
+neon deploy
+npm run db:generate
+npm run db:deploy
 ```
 
-Set `DATABASE_URL` to Neon's pooled PostgreSQL URL for application requests. Set `DIRECT_URL` to Neon's direct (non-pooler) URL for Prisma migrations; if it is omitted, migrations use `DATABASE_URL`. Set the generated value from `npx auth secret` as `AUTH_SECRET`. Auth.js automatically trusts supported hosting providers; when self-hosting behind a trusted reverse proxy, set `AUTH_TRUST_HOST=true` after confirming the proxy safely sets the forwarded host headers. Do not commit `.env` or paste database credentials into source files. Production deployments should configure these environment variables and apply migrations with `npm run db:deploy`.
+If the CLI is not installed globally, use `npx neon@latest` in place of `neon`. Generate an Auth.js secret with `npx auth secret`, then set `AUTH_SECRET` and `ADMIN_EMAIL` in `.env.local`. Register the account that uses `ADMIN_EMAIL`; only that normalized email is allowed to access `/admin` and its product APIs. Never commit `.env.local` or paste database credentials into source files.
 
-Account creation and sign-in require a reachable configured database. Email verification, password reset, multi-factor authentication, distributed rate limiting, and syncing the browser-only bag/wishlist are not implemented yet; add these before treating the account system as a complete production identity service.
+`DATABASE_URL` is used by the app through Prisma’s Neon adapter. `prisma.config.ts` reads `.env.local` and prefers `DIRECT_URL` or Neon’s `DATABASE_URL_UNPOOLED` for migrations. For production deployment, set the database, Auth.js, admin-email, and `AWS_*` storage variables in the hosting provider, then run `npm run db:deploy`.
+
+## Product images and performance
+
+The admin uploads a selected photo directly from the browser to Neon Object Storage using a short-lived signed URL; image bytes are not sent through the Next.js server or stored in Postgres. Before upload, the browser resizes the image to at most 1,600 pixels and converts it to WebP, capped at 5 MB. Postgres stores the product data and object key. Storefront images use Next.js image optimization and responsive sizes.
+
+Neon Object Storage is regional and does not include an edge CDN; for globally distributed traffic, put a CDN in front of the public bucket. Keep the bucket public-read only for image delivery; writes remain authenticated and signed.
+
+## Accounts
+
+Email/password registration and sign-in use Auth.js Credentials sessions and a Prisma `User` table. Passwords are hashed with bcrypt; the database stores only the hash. Forgot-password requests use single-use, 30-minute reset tokens stored as hashes. In development, a reset link is shown on the forgot-password page for an existing account; in production, Resend sends it and the API response does not reveal whether the account exists. Production requires `APP_URL`, `RESEND_API_KEY`, and a verified `RESEND_FROM_EMAIL`; set these in the hosting provider, not in source control. The production endpoint limits reset emails to one per account per minute; add infrastructure-level IP rate limiting before exposing the service to heavy public traffic. Email verification, multi-factor authentication, and syncing the browser-only bag/wishlist are not implemented.
+
+After adding the password-reset migration, run `npm run db:deploy` against the intended database. Never put passwords or reset tokens in source control or support messages; use the reset page to choose a new, unique password.
 
 ## Run locally
 
-First, run the development server:
-
-```bash
+```powershell
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000) to view the storefront. If you have not provisioned Neon yet, copy `.env.example` to `.env.local`, configure the environment variables, and run migrations before starting the app.
 
 This project uses `next/font` to automatically optimize and load Inter.
+
+## Validation
+
+```powershell
+npm install
+npm run lint
+npm run test:auth
+npm run test:product
+npm run build
+```
+
+For a live integration check, start the production server with a temporary local `AUTH_SECRET` and `ADMIN_EMAIL`, then run `npm run verify:neon` with the same admin email. The script creates and deletes a temporary account, product, and image; use it only against a database where these test writes are acceptable.
 
 ## Learn More
 

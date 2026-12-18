@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #050505;
-  --color-card: #0e0e0e;
-  --color-panel: #151515;
-  --color-gold: #d4af62;
-  --color-champagne: #f5d98e;
-  --color-rose-gold: #c58f80;
-  --color-bronze: #9f784d;
-  --color-ivory: #eee4d4;
-  --color-cream: #f7f4ec;
-  --color-mist: #bdb8aa;
-  --color-hairline: rgba(212, 175, 98, 0.18);
+  --color-ink: #07111d;
+  --color-card: #0c1928;
+  --color-panel: #122235;
+  --color-gold: #68d8e6;
+  --color-champagne: #c1f3ff;
+  --color-rose-gold: #a9a8ff;
+  --color-bronze: #7385bd;
+  --color-ivory: #dbe8f6;
+  --color-cream: #f3f7ff;
+  --color-mist: #a9b8cb;
+  --color-hairline: rgba(104, 216, 230, 0.18);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --shadow-glow: 0 24px 80px -30px rgba(212, 175, 98, 0.3);
+  --shadow-glow: 0 24px 80px -30px rgba(104, 216, 230, 0.3);
   --shadow-card: 0 18px 50px -28px rgba(0, 0, 0, 0.85);
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -63,9 +63,9 @@
   body {
     background-color: var(--color-ink);
     background-image:
-      radial-gradient(800px 460px at 88% 2%, rgba(197, 143, 128, 0.045), transparent 62%),
-      radial-gradient(1100px 620px at 12% -12%, rgba(212, 175, 98, 0.08), transparent 62%),
-      radial-gradient(900px 500px at 92% -8%, rgba(212, 175, 98, 0.045), transparent 60%);
+      radial-gradient(800px 460px at 88% 2%, rgba(169, 168, 255, 0.08), transparent 62%),
+      radial-gradient(1100px 620px at 12% -12%, rgba(104, 216, 230, 0.09), transparent 62%),
+      radial-gradient(900px 500px at 92% -8%, rgba(104, 216, 230, 0.05), transparent 60%);
     background-attachment: fixed;
     color: var(--color-cream);
     font-family: var(--font-sans);
@@ -103,15 +103,15 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #080808;
+    background: #07111d;
   }
   ::-webkit-scrollbar-thumb {
-    background: #51452c;
+    background: #31566b;
     border-radius: 999px;
-    border: 2px solid #080808;
+    border: 2px solid #07111d;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #806b3e;
+    background: #68d8e6;
   }
 }
 
@@ -187,25 +187,25 @@
   }
 
   .btn-gold {
-    background-image: linear-gradient(115deg, #d4af62 0%, #f5d98e 48%, #d4af62 100%);
-    color: #080704;
-    box-shadow: 0 12px 30px -14px rgba(245, 217, 142, 0.52);
+    background-image: linear-gradient(115deg, var(--color-gold) 0%, var(--color-champagne) 48%, var(--color-gold) 100%);
+    color: #06121d;
+    box-shadow: 0 12px 30px -14px rgba(104, 216, 230, 0.52);
   }
 
   .btn-gold:hover {
     filter: brightness(1.08);
-    box-shadow: 0 18px 40px -14px rgba(245, 217, 142, 0.42);
+    box-shadow: 0 18px 40px -14px rgba(104, 216, 230, 0.42);
   }
 
   .btn-outline {
-    border: 1px solid rgba(212, 175, 98, 0.4);
+    border: 1px solid rgba(104, 216, 230, 0.4);
     color: var(--color-champagne);
-    background: rgba(16, 16, 16, 0.8);
+    background: rgba(12, 25, 40, 0.82);
   }
 
   .btn-outline:hover {
-    border-color: rgba(245, 217, 142, 0.8);
-    background: rgba(212, 175, 98, 0.1);
+    border-color: rgba(193, 243, 255, 0.8);
+    background: rgba(104, 216, 230, 0.1);
   }
 
   .btn-ghost {
@@ -220,13 +220,13 @@
   }
 
   .card-surface {
-    background: linear-gradient(180deg, rgba(22, 22, 22, 0.96), rgba(10, 10, 10, 0.98));
+    background: linear-gradient(180deg, rgba(18, 34, 53, 0.96), rgba(7, 17, 29, 0.98));
     border: 1px solid var(--color-hairline);
     box-shadow: var(--shadow-card);
   }
 
   .gold-text {
-    background: linear-gradient(100deg, #d4af62, #fff0bd 45%, #d4af62);
+    background: linear-gradient(100deg, #68d8e6, #d4d6ff 45%, #68d8e6);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -246,9 +246,9 @@
   .skeleton {
     background-image: linear-gradient(
       100deg,
-      rgba(18, 18, 18, 1) 20%,
-      rgba(38, 38, 38, 1) 38%,
-      rgba(18, 18, 18, 1) 56%
+      rgba(12, 25, 40, 1) 20%,
+      rgba(37, 59, 82, 1) 38%,
+      rgba(12, 25, 40, 1) 56%
     );
     background-size: 300% 100%;
     animation: shimmer 1.5s ease-in-out infinite;

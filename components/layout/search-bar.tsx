@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { categories, products } from "@/lib/products";
+import { categories } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import { SearchIcon } from "@/components/ui/icons";
+import { useProductCatalog } from "@/components/commerce/store-context";
 
 const TRENDING = ["Necklaces", "Rings", "Earrings", "Bracelets"];
 
@@ -18,6 +19,7 @@ export function SearchBar({
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const products = useProductCatalog();
 
   const matches = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -27,7 +29,7 @@ export function SearchBar({
         [product.name, product.category, ...product.tags].join(" ").toLowerCase().includes(term),
       )
       .slice(0, 5);
-  }, [query]);
+  }, [products, query]);
 
   return (
     <div
@@ -36,12 +38,12 @@ export function SearchBar({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <form action="/shop" method="get" role="search" className="group relative flex h-11 items-stretch rounded-full transition focus-within:shadow-[0_0_24px_-12px_rgba(212,160,68,0.5)] sm:h-12">
+      <form action="/shop" method="get" role="search" className="group relative flex h-12 items-stretch rounded-full border border-gold/25 bg-gradient-to-r from-panel/90 via-card to-panel/90 p-1 shadow-[0_10px_30px_-20px_rgba(104,216,230,0.45)] transition duration-300 hover:border-gold/40 focus-within:border-gold/65 focus-within:shadow-[0_0_30px_-12px_rgba(104,216,230,0.55)] sm:h-[52px]">
         <label htmlFor={`${idPrefix}-input`} className="sr-only">
           Search products
         </label>
-        <div className="flex min-w-0 flex-1 items-center rounded-l-full border border-r-0 border-hairline bg-panel/70 pl-3.5 transition group-focus-within:border-gold/50 group-focus-within:bg-panel/95 sm:pl-4">
-          <SearchIcon className="size-4 shrink-0 text-mist" />
+        <div className="flex min-w-0 flex-1 items-center rounded-full pl-3 transition sm:pl-4">
+          <SearchIcon className="size-[17px] shrink-0 text-gold transition group-focus-within:text-champagne" />
           <input
             id={`${idPrefix}-input`}
             name="q"
@@ -54,7 +56,7 @@ export function SearchBar({
             type="search"
             autoComplete="off"
             placeholder="Search necklaces, rings, earrings…"
-            className="h-full w-full min-w-0 bg-transparent px-3 text-base text-cream placeholder:text-mist/55 focus:outline-none md:text-sm"
+            className="h-full w-full min-w-0 bg-transparent px-3 text-base text-cream placeholder:text-mist/65 focus:outline-none md:text-sm"
           />
         </div>
         <label htmlFor={`${idPrefix}-category`} className="sr-only">
@@ -64,7 +66,7 @@ export function SearchBar({
           id={`${idPrefix}-category`}
           name="category"
           defaultValue=""
-          className="hidden h-full cursor-pointer border border-r-0 border-hairline bg-panel/70 px-3 text-[10px] font-medium uppercase tracking-[0.12em] text-mist outline-none transition hover:text-cream sm:block"
+          className="hidden h-full cursor-pointer border-x border-hairline/70 bg-transparent px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-mist outline-none transition hover:text-champagne focus-visible:text-champagne sm:block"
         >
           <option value="">All</option>
           {categories.map((category) => (
@@ -76,7 +78,7 @@ export function SearchBar({
         <button
           type="submit"
           aria-label="Search products"
-          className="flex items-center gap-2 rounded-r-full bg-gradient-to-r from-gold to-champagne px-3.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition hover:brightness-110 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream sm:px-5 sm:text-[11px]"
+          className="flex items-center gap-2 rounded-full bg-gradient-to-r from-gold to-champagne px-3.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink shadow-[0_4px_14px_-8px_rgba(104,216,230,0.8)] transition duration-200 hover:brightness-110 hover:shadow-[0_6px_20px_-8px_rgba(104,216,230,0.85)] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream sm:px-5 sm:text-[11px]"
         >
           <SearchIcon className="size-4 sm:hidden" />
           <span className="hidden sm:inline">Search</span>

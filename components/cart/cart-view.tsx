@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { getProduct } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
-import { useStore } from "@/components/commerce/store-context";
+import { useProductCatalog, useStore } from "@/components/commerce/store-context";
 import { BagIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 
 export function CartView() {
   const { items, subtotal, itemCount, mounted, setQuantity, removeFromCart, clearCart } = useStore();
-  const hasTemporaryItems = items.some((line) => getProduct(line.slug)?.isTemporary);
+  const catalog = useProductCatalog();
+  const hasTemporaryItems = items.some((line) => catalog.find((product) => product.slug === line.slug)?.isTemporary);
 
   if (!mounted) {
     return (
@@ -32,7 +32,7 @@ export function CartView() {
         </span>
         <h1 className="mt-5 font-display text-3xl text-cream">Your bag is empty</h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-mist">
-          Temporary sample items can be added to preview the bag. No live products or orders are available yet.
+          Browse the collection and add a piece to your bag when you are ready.
         </p>
         <Link href="/shop" className="btn btn-gold mt-6 h-11">
           Browse categories
@@ -62,7 +62,7 @@ export function CartView() {
 
         <ul className="space-y-3">
           {items.map((line) => {
-            const product = getProduct(line.slug);
+            const product = catalog.find((item) => item.slug === line.slug);
             if (!product) return null;
             return (
               <li key={line.slug} className="flex gap-3 rounded-2xl border border-hairline bg-card/70 p-3 sm:gap-4 sm:p-4">
@@ -79,7 +79,9 @@ export function CartView() {
                       {product.isTemporary ? (
                         <p className="mt-1 text-[10px] text-champagne">Temporary sample · placeholder price</p>
                       ) : null}
-                      <p className="mt-0.5 text-[11px] text-mist/70">{product.metal} · {product.stone}</p>
+                      {product.category !== "necklaces" ? (
+                        <p className="mt-0.5 text-[11px] text-mist/70">{product.metal} · {product.stone}</p>
+                      ) : null}
                     </div>
                     <button
                       type="button"

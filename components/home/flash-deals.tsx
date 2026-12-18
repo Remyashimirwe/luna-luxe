@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { flashDeals } from "@/lib/products";
+import type { Product } from "@/lib/products";
 import { ProductRail } from "@/components/commerce/product-rail";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
-export function FlashDeals() {
+export function FlashDeals({ products }: { products: Product[] }) {
+  const flashDeals = products;
   if (flashDeals.length === 0) return null;
 
   return (
     <section className="shell mt-14 sm:mt-20" aria-labelledby="flash-title">
-      <div className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#17140d] via-panel to-ink p-4 shadow-[0_24px_70px_-54px_rgba(212,175,98,0.36)] sm:p-6 lg:p-8">
+      <div className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#0d2132] via-panel to-ink p-4 shadow-[0_24px_70px_-54px_rgba(104,216,230,0.36)] sm:p-6 lg:p-8">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-20 -top-24 size-64 rounded-full bg-gold/10 blur-3xl"

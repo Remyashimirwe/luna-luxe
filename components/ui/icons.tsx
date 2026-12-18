@@ -149,6 +149,15 @@ export function SparkleIcon(props: IconProps) {
   );
 }
 
+export function TagIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0l-7.7-7.7A3 3 0 0 1 2 10.8V5a2 2 0 0 1 2-2h5.8a3 3 0 0 1 2.1.9l8.7 8.7a2 2 0 0 1 0 2.8Z" />
+      <circle cx="7" cy="7" r="1" />
+    </svg>
+  );
+}
+
 export function MinusIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

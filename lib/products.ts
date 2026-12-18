@@ -72,7 +72,7 @@ export const temporaryProducts: Product[] = [
       "Temporary sample listing for the storefront preview. The editorial photo is illustrative and does not represent confirmed product stock or specifications.",
     details: [
       "Temporary listing for design preview only",
-      "Product materials and dimensions are not yet confirmed",
+      "Product specifications are not yet confirmed",
       "Photo is illustrative and may not depict the final item",
     ],
     tags: ["preview", "necklace", "sample"],
@@ -186,23 +186,36 @@ export const temporaryProducts: Product[] = [
 
 export const products: Product[] = temporaryProducts;
 
-export const flashDeals = products.filter((product) => product.compareAt).slice(0, 6);
+export function getFlashDeals(catalog: Product[]) {
+  return catalog.filter((product) => product.compareAt).slice(0, 6);
+}
 
-export const newArrivals = [...products]
-  .filter((product) => !product.isTemporary && product.isNew)
-  .sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || b.rating - a.rating)
-  .slice(0, 8);
+export function getNewArrivals(catalog: Product[]) {
+  return [...catalog]
+    .filter((product) => !product.isTemporary && product.isNew)
+    .sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || b.rating - a.rating)
+    .slice(0, 8);
+}
 
-export const bestSellers = [...products]
-  .filter((product) => !product.isTemporary && product.bestseller)
-  .sort(
-    (a, b) =>
-      Number(Boolean(b.bestseller)) - Number(Boolean(a.bestseller)) ||
-      b.reviews - a.reviews,
-  )
-  .slice(0, 8);
+export function getBestSellers(catalog: Product[]) {
+  return [...catalog]
+    .filter((product) => !product.isTemporary && product.bestseller)
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.bestseller)) - Number(Boolean(a.bestseller)) ||
+        b.reviews - a.reviews,
+    )
+    .slice(0, 8);
+}
 
-export const recommended = products.slice(0, 8);
+export function getRecommended(catalog: Product[]) {
+  return catalog.slice(0, 8);
+}
+
+export const flashDeals = getFlashDeals(products);
+export const newArrivals = getNewArrivals(products);
+export const bestSellers = getBestSellers(products);
+export const recommended = getRecommended(products);
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
@@ -217,8 +230,8 @@ export function discountPercent(product: Product): number | null {
   return Math.round(((product.compareAt - product.price) / product.compareAt) * 100);
 }
 
-export function relatedProducts(product: Product, limit = 4): Product[] {
-  return products
+export function relatedProducts(product: Product, limit = 4, catalog: Product[] = products): Product[] {
+  return catalog
     .filter((item) => item.slug !== product.slug)
     .sort((a, b) => {
       const aScore = (a.category === product.category ? 2 : 0) + a.rating / 5;

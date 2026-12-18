@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { categories, products } from "@/lib/products";
+import { categories, type Product } from "@/lib/products";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { CloseIcon, FilterIcon, GemIcon, SlidersIcon } from "@/components/ui/icons";
 
@@ -23,7 +23,7 @@ const sortOptions = [
   { value: "popular", label: "Most reviewed" },
 ];
 
-export function ShopBrowser() {
+export function ShopBrowser({ products }: { products: Product[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -102,7 +102,7 @@ export function ShopBrowser() {
         break;
     }
     return sorted;
-  }, [category, query, sort, price, rating, deals, inStock]);
+  }, [category, query, sort, price, rating, deals, inStock, products]);
 
   const activeCategory = categories.find((item) => item.slug === category);
   const activeCount =
@@ -129,6 +129,7 @@ export function ShopBrowser() {
       <aside className="hidden lg:block">
         <div className="sticky top-40 rounded-2xl border border-hairline bg-card/60 p-5">
           <FilterPanel
+            products={products}
             category={category}
             price={price}
             rating={rating}
@@ -254,6 +255,7 @@ export function ShopBrowser() {
         {filtersOpen ? (
           <div className="mb-6 rounded-2xl border border-hairline bg-card/70 p-5 lg:hidden">
             <FilterPanel
+              products={products}
               category={category}
               price={price}
               rating={rating}
@@ -319,6 +321,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
 }
 
 function FilterPanel({
+  products,
   category,
   price,
   rating,
@@ -330,6 +333,7 @@ function FilterPanel({
   clearAll,
   checkboxClass,
 }: {
+  products: Product[];
   category: string;
   price: string;
   rating: string;

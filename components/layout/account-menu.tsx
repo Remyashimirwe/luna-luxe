@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
-import { BagIcon, HeartIcon, UserIcon } from "@/components/ui/icons";
+import { BagIcon, ChevronDownIcon, HeartIcon, UserIcon } from "@/components/ui/icons";
 
 export function AccountMenu() {
   const [open, setOpen] = useState(false);
@@ -30,16 +30,19 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="group flex size-10 items-center justify-center rounded-full text-cream/85 transition hover:bg-panel hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+        className="group flex h-10 items-center justify-center gap-1.5 rounded-full border border-transparent px-2 text-cream/85 transition hover:border-hairline hover:bg-panel hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 lg:px-2.5"
         aria-label="Account"
       >
-        <UserIcon className="size-5" />
+        <UserIcon className="size-[18px]" />
+        <span className="hidden text-[9px] font-semibold uppercase tracking-[0.12em] lg:inline">Account</span>
+        <ChevronDownIcon className={`hidden size-3 transition-transform lg:block ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open ? (
         <div
           role="dialog"
           aria-label="Account"
+          id="account-menu-panel"
           className="absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-hairline bg-card p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
         >
           <p className="font-display text-xl text-cream">
@@ -89,6 +92,15 @@ export function AccountMenu() {
               <BagIcon className="size-4" />
               Shopping bag
             </Link>
+            {session?.user?.isAdmin ? (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 text-mist transition hover:text-champagne"
+              >
+                Manage products
+              </Link>
+            ) : null}
           </div>
         </div>
       ) : null}

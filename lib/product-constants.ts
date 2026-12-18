@@ -1,0 +1,1 @@
+export const PRODUCT_IMAGE_MAX_BYTES = 5_000_000;

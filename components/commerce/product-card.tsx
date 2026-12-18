@@ -23,7 +23,7 @@ export function ProductCard({
 
   return (
     <article
-      className={`group/card relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-gradient-to-b from-card to-ink shadow-[0_18px_48px_-34px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold/45 hover:shadow-[0_28px_56px_-34px_rgba(212,175,98,0.28)] ${className}`}
+      className={`group/card relative flex flex-col overflow-hidden rounded-2xl border border-hairline bg-gradient-to-b from-card to-ink shadow-[0_18px_48px_-34px_rgba(0,0,0,0.9)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-gold/45 hover:shadow-[0_28px_56px_-34px_rgba(104,216,230,0.28)] ${className}`}
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
         <Link

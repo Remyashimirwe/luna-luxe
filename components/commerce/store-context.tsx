@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { products as sampleProducts, type Product } from "@/lib/products";
 
 export type CartLine = {
   slug: string;
@@ -28,6 +29,11 @@ export type StoreValue = {
 };
 
 export const StoreContext = createContext<StoreValue | null>(null);
+export const ProductCatalogContext = createContext<Product[]>(sampleProducts);
+
+export function useProductCatalog() {
+  return useContext(ProductCatalogContext);
+}
 
 export function useStore(): StoreValue {
   const value = useContext(StoreContext);

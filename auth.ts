@@ -34,11 +34,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     jwt({ token, user }) {
-      if (user) token.sub = user.id;
+      if (user) {
+        token.sub = user.id;
+        token.email = user.email;
+      }
       return token;
     },
     session({ session, token }) {
-      if (session.user && token.sub) session.user.id = token.sub;
+      if (session.user) {
+        if (token.sub) session.user.id = token.sub;
+        session.user.isAdmin =
+          token.email?.trim().toLowerCase() === process.env.ADMIN_EMAIL?.trim().toLowerCase();
+      }
       return session;
     },
   },

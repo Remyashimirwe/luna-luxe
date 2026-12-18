@@ -1,10 +1,11 @@
-import { bestSellers, newArrivals, recommended } from "@/lib/products";
+import type { Product } from "@/lib/products";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { ProductRail } from "@/components/commerce/product-rail";
 import { SectionHeader } from "@/components/ui/section-header";
 import { RecentlyViewed } from "./recently-viewed";
 
-export function NewArrivals() {
+export function NewArrivals({ products }: { products: Product[] }) {
+  const newArrivals = products;
   if (newArrivals.length === 0) return null;
 
   return (
@@ -22,7 +23,8 @@ export function NewArrivals() {
   );
 }
 
-export function BestSellers() {
+export function BestSellers({ products }: { products: Product[] }) {
+  const bestSellers = products;
   if (bestSellers.length === 0) return null;
 
   return (
@@ -40,18 +42,19 @@ export function BestSellers() {
   );
 }
 
-export function Recommended() {
+export function Recommended({ products }: { products: Product[] }) {
+  const recommended = products;
   if (recommended.length === 0) return null;
 
   return (
     <section className="shell mt-14 sm:mt-20" aria-labelledby="recommended-title">
       <SectionHeader
         id="recommended-title"
-        eyebrow="Temporary product preview"
-        title="Sample collection"
-        description="These temporary listings help preview the storefront. Photos and prices are placeholders, not live inventory."
+        eyebrow="Explore the collection"
+        title="Pieces to discover"
+        description="Browse jewellery across our latest categories and styles."
         href="/shop"
-        linkLabel="Browse sample products"
+        linkLabel="Browse all products"
       />
       <ProductRail products={recommended} />
     </section>
@@ -59,7 +62,6 @@ export function Recommended() {
 }
 
 export function RecentlyViewedSection() {
-  if (recommended.length === 0) return null;
   return (
     <section className="shell mt-14 sm:mt-20" aria-labelledby="recent-title">
       <SectionHeader

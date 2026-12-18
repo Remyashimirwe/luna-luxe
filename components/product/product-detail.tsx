@@ -191,21 +191,23 @@ export function ProductDetail({ product }: { product: Product }) {
 
         <p className="mt-4 text-sm leading-relaxed text-mist">{product.description}</p>
 
-        <dl className="mt-5 grid gap-2.5 border-y border-hairline py-4 text-xs sm:grid-cols-2">
-          <div className="flex justify-between gap-3 sm:block">
-            <dt className="uppercase tracking-[0.14em] text-mist/55">Metal</dt>
-            <dd className="mt-0.5 text-cream">{product.metal}</dd>
-          </div>
-          <div className="flex justify-between gap-3 sm:block">
-            <dt className="uppercase tracking-[0.14em] text-mist/55">Stone</dt>
-            <dd className="mt-0.5 text-cream">{product.stone}</dd>
-          </div>
-        </dl>
+        {product.category !== "necklaces" ? (
+          <dl className="mt-5 grid gap-2.5 border-y border-hairline py-4 text-xs sm:grid-cols-2">
+            <div className="flex justify-between gap-3 sm:block">
+              <dt className="uppercase tracking-[0.14em] text-mist/55">Material</dt>
+              <dd className="mt-0.5 text-cream">{product.metal}</dd>
+            </div>
+            <div className="flex justify-between gap-3 sm:block">
+              <dt className="uppercase tracking-[0.14em] text-mist/55">Stone</dt>
+              <dd className="mt-0.5 text-cream">{product.stone}</dd>
+            </div>
+          </dl>
+        ) : null}
 
         <div className="mt-5 divide-y divide-hairline border-t border-hairline">
           <details open className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-sm font-medium text-cream">
-              Details &amp; materials
+              {product.category === "necklaces" ? "Product details" : "Details & materials"}
               <ChevronDownIcon className="size-4 text-mist transition group-open:rotate-180" />
             </summary>
             <ul className="space-y-2 pb-4 text-xs leading-relaxed text-mist">

@@ -4,8 +4,8 @@ import { ArrowRightIcon, GemIcon } from "@/components/ui/icons";
 
 export function CategoryStrip() {
   return (
-    <section className="shell mt-14 sm:mt-20" aria-labelledby="categories-title">
-      <div className="mb-7 flex items-end justify-between gap-4">
+    <section className="shell mt-12 sm:mt-16" aria-labelledby="categories-title">
+      <div className="mb-6 flex items-end justify-between gap-4 sm:mb-7">
         <div>
           <p className="eyebrow">Find your piece</p>
           <h2 id="categories-title" className="section-title mt-2">
@@ -26,9 +26,9 @@ export function CategoryStrip() {
           <Link
             key={category.slug}
             href={`/shop?category=${category.slug}`}
-            className="group flex min-h-32 flex-col justify-between rounded-2xl border border-hairline bg-gradient-to-br from-card to-ink p-4 shadow-[0_16px_38px_-30px_rgba(0,0,0,0.9)] transition duration-300 hover:-translate-y-0.5 hover:border-gold/55 hover:shadow-[0_22px_48px_-30px_rgba(212,175,98,0.25)] sm:min-h-40 sm:p-5"
+            className="group flex min-h-32 flex-col justify-between rounded-2xl border border-hairline bg-gradient-to-br from-card to-ink p-4 shadow-[0_16px_38px_-30px_rgba(0,0,0,0.9)] transition duration-300 hover:-translate-y-1 hover:border-gold/55 hover:shadow-[0_22px_48px_-30px_rgba(104,216,230,0.25)] sm:min-h-40 sm:p-5"
           >
-            <span className="grid size-10 place-items-center rounded-xl border border-gold/25 bg-gold/5 text-champagne transition group-hover:bg-gold/10">
+            <span className="grid size-10 place-items-center rounded-2xl border border-gold/25 bg-gradient-to-br from-gold/15 to-rose-gold/10 text-champagne transition group-hover:border-gold/45 group-hover:from-gold/25">
               <GemIcon className="size-5" />
             </span>
             <span className="mt-5 flex items-center justify-between gap-2">

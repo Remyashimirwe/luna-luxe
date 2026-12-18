@@ -1,13 +1,13 @@
 "use client";
 
-import { getProduct } from "@/lib/products";
-import { useStore } from "@/components/commerce/store-context";
+import { useProductCatalog, useStore } from "@/components/commerce/store-context";
 import { ProductRail } from "@/components/commerce/product-rail";
 import Link from "next/link";
 import { EyeIcon } from "@/components/ui/icons";
 
 export function RecentlyViewed() {
   const { recentlyViewed, mounted } = useStore();
+  const catalog = useProductCatalog();
 
   if (!mounted) {
     return (
@@ -23,7 +23,7 @@ export function RecentlyViewed() {
   }
 
   const items = recentlyViewed
-    .map((slug) => getProduct(slug))
+    .map((slug) => catalog.find((product) => product.slug === slug))
     .filter((product): product is NonNullable<typeof product> => Boolean(product));
 
   if (items.length === 0) {
